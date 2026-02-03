@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Pedidos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .btn-voltar {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-voltar:hover {
+            background: white;
+            color: #00f2fe;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .filtros {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .filtros h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .filtro-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filtro-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filtro-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .filtro-group input,
+        .filtro-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .filtro-group input:focus,
+        .filtro-group select:focus {
+            outline: none;
+            border-color: #00f2fe;
+            box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.1);
+        }
+
+        .btn-filtrar {
+            background: #00f2fe;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-filtrar:hover {
+            background: #00d9e6;
+        }
+
+        .acoes-rapidas {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .tabela-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tabela-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tabela-header h2 {
+            font-size: 20px;
+        }
+
+        .tabela-header .info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+            font-size: 13px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #dee2e6;
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        td {
+            padding: 15px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .pedido-numero {
+            font-weight: bold;
+            color: #00f2fe;
+        }
+
+        .cliente-nome {
+            font-weight: 600;
+        }
+
+        .vencimento-proximo {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .vencimento-normal {
+            color: #28a745;
+        }
+
+        .acoes-td {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .paginacao {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .paginacao button {
+            padding: 8px 15px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .paginacao button:hover {
+            background: #00f2fe;
+            color: white;
+            border-color: #00f2fe;
+        }
+
+        .paginacao button.active {
+            background: #00f2fe;
+            color: white;
+            border-color: #00f2fe;
+        }
+
+        .paginacao button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1200px) {
+            .tabela-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 1000px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .filtro-row {
+                grid-template-columns: 1fr;
+            }
+
+            .acoes-rapidas {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Lista de Pedidos</h1>
+            <button class="btn-voltar" onclick="window.location.href='index.html'">⬅ Voltar ao Menu</button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filtros">
+            <h3>🔍 Pesquisar e Filtrar</h3>
+            <div class="filtro-row">
+                <div class="filtro-group">
+                    <label>Buscar</label>
+                    <input type="text" id="buscaGeral" placeholder="Cliente, pedido nº, cidade..." oninput="aplicarFiltros()">
+                </div>
+                <div class="filtro-group">
+                    <label>Data Inicial</label>
+                    <input type="date" id="dataInicial" onchange="aplicarFiltros()">
+                </div>
+                <div class="filtro-group">
+                    <label>Data Final</label>
+                    <input type="date" id="dataFinal" onchange="aplicarFiltros()">
+                </div>
+                <div class="filtro-group">
+                    <label>Ordenar por</label>
+                    <select id="ordenacao" onchange="aplicarFiltros()">
+                        <option value="data-desc">Data (mais recente)</option>
+                        <option value="data-asc">Data (mais antigo)</option>
+                        <option value="vencimento-asc">Vencimento (próximo)</option>
+                        <option value="vencimento-desc">Vencimento (distante)</option>
+                        <option value="cliente-asc">Cliente (A-Z)</option>
+                        <option value="cliente-desc">Cliente (Z-A)</option>
+                        <option value="valor-desc">Valor (maior)</option>
+                        <option value="valor-asc">Valor (menor)</option>
+                    </select>
+                </div>
+                <div class="filtro-group">
+                    <button class="btn-filtrar" onclick="limparFiltros()">🔄 Limpar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ações Rápidas -->
+        <div class="acoes-rapidas">
+            <button class="btn btn-success" onclick="window.location.href='pedidos.html'">➕ Novo Pedido</button>
+            <button class="btn btn-secondary" onclick="exportarExcel()">📊 Exportar Excel</button>
+            <button class="btn btn-danger" onclick="excluirSelecionados()">🗑️ Excluir Todos</button>
+        </div>
+
+        <!-- Tabela -->
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <h2>Lista Completa</h2>
+                <div class="info">
+                    <span id="totalPedidos">0</span> pedidos encontrados
+                </div>
+            </div>
+
+            <div id="tabelaConteudo">
+                <!-- Conteúdo da tabela -->
+            </div>
+
+            <div class="paginacao" id="paginacao">
+                <!-- Paginação -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pedidos = [];
+        let pedidosFiltrados = [];
+        let paginaAtual = 1;
+        const itensPorPagina = 20;
+
+        window.addEventListener('load', function() {
+            carregarPedidos();
+            aplicarFiltros();
+        });
+
+        function carregarPedidos() {
+            const dados = localStorage.getItem('pedidos_sistema');
+            if (dados) {
+                pedidos = JSON.parse(dados);
+            }
+        }
+
+        function salvarPedidos() {
+            localStorage.setItem('pedidos_sistema', JSON.stringify(pedidos));
+        }
+
+        function aplicarFiltros() {
+            const busca = document.getElementById('buscaGeral').value.toUpperCase();
+            const dataInicial = document.getElementById('dataInicial').value;
+            const dataFinal = document.getElementById('dataFinal').value;
+            const ordenacao = document.getElementById('ordenacao').value;
+
+            // Filtrar
+            pedidosFiltrados = pedidos.filter(pedido => {
+                // Busca geral
+                if (busca) {
+                    const texto = `${pedido.clienteNome} ${pedido.pedidoNumero} ${pedido.clienteCidade}`.toUpperCase();
+                    if (!texto.includes(busca)) return false;
+                }
+
+                // Filtro de data
+                if (dataInicial) {
+                    if (pedido.data < dataInicial) return false;
+                }
+                if (dataFinal) {
+                    if (pedido.data > dataFinal) return false;
+                }
+
+                return true;
+            });
+
+            // Ordenar
+            pedidosFiltrados.sort((a, b) => {
+                switch(ordenacao) {
+                    case 'data-desc':
+                        return new Date(b.data) - new Date(a.data);
+                    case 'data-asc':
+                        return new Date(a.data) - new Date(b.data);
+                    case 'vencimento-asc':
+                        return new Date(a.prazoVencimento) - new Date(b.prazoVencimento);
+                    case 'vencimento-desc':
+                        return new Date(b.prazoVencimento) - new Date(a.prazoVencimento);
+                    case 'cliente-asc':
+                        return a.clienteNome.localeCompare(b.clienteNome);
+                    case 'cliente-desc':
+                        return b.clienteNome.localeCompare(a.clienteNome);
+                    case 'valor-desc':
+                        return extrairValor(b.totalPedido) - extrairValor(a.totalPedido);
+                    case 'valor-asc':
+                        return extrairValor(a.totalPedido) - extrairValor(b.totalPedido);
+                    default:
+                        return 0;
+                }
+            });
+
+            paginaAtual = 1;
+            renderizarTabela();
+        }
+
+        function extrairValor(valorString) {
+            return parseFloat(valorString.replace('R$', '').replace('.', '').replace(',', '.')) || 0;
+        }
+
+        function renderizarTabela() {
+            const container = document.getElementById('tabelaConteudo');
+            document.getElementById('totalPedidos').textContent = pedidosFiltrados.length;
+
+            if (pedidosFiltrados.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3>Nenhum pedido encontrado</h3>
+                        <p>Não há pedidos que correspondam aos filtros selecionados.</p>
+                    </div>
+                `;
+                document.getElementById('paginacao').innerHTML = '';
+                return;
+            }
+
+            // Calcular itens da página
+            const inicio = (paginaAtual - 1) * itensPorPagina;
+            const fim = inicio + itensPorPagina;
+            const pedidosPagina = pedidosFiltrados.slice(inicio, fim);
+
+            // Renderizar tabela
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pedido Nº</th>
+                            <th>Data</th>
+                            <th>Cliente</th>
+                            <th>Cidade</th>
+                            <th>Vencimento</th>
+                            <th>Valor Total</th>
+                            <th>Itens</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${pedidosPagina.map(pedido => renderizarLinha(pedido)).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            renderizarPaginacao();
+        }
+
+        function renderizarLinha(pedido) {
+            const data = new Date(pedido.data + 'T00:00:00');
+            const dataFormatada = data.toLocaleDateString('pt-BR');
+            
+            const vencimento = new Date(pedido.prazoVencimento + 'T00:00:00');
+            const vencimentoFormatado = vencimento.toLocaleDateString('pt-BR');
+            
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            const diasRestantes = Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
+            const vencimentoClass = diasRestantes <= 30 ? 'vencimento-proximo' : 'vencimento-normal';
+
+            return `
+                <tr>
+                    <td><span class="pedido-numero">${pedido.pedidoNumero}</span></td>
+                    <td>${dataFormatada}</td>
+                    <td><span class="cliente-nome">${pedido.clienteNome}</span></td>
+                    <td>${pedido.clienteCidade || '-'}</td>
+                    <td class="${vencimentoClass}">
+                        ${vencimentoFormatado}
+                        ${diasRestantes <= 30 ? `<br><small>(${diasRestantes} dias)</small>` : ''}
+                    </td>
+                    <td><strong>${pedido.totalPedido}</strong></td>
+                    <td>${pedido.itens ? pedido.itens.length : 0}</td>
+                    <td>
+                        <div class="acoes-td">
+                            <button class="btn btn-secondary btn-sm" onclick="editarPedido('${pedido.id}')" title="Editar">
+                                ✏️
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="verDetalhes('${pedido.id}')" title="Ver detalhes">
+                                👁️
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="excluirPedido('${pedido.id}')" title="Excluir">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderizarPaginacao() {
+            const totalPaginas = Math.ceil(pedidosFiltrados.length / itensPorPagina);
+            const paginacao = document.getElementById('paginacao');
+
+            if (totalPaginas <= 1) {
+                paginacao.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''}>
+                    ← Anterior
+                </button>
+            `;
+
+            // Páginas
+            for (let i = 1; i <= totalPaginas; i++) {
+                if (i === 1 || i === totalPaginas || (i >= paginaAtual - 2 && i <= paginaAtual + 2)) {
+                    html += `
+                        <button class="${i === paginaAtual ? 'active' : ''}" onclick="mudarPagina(${i})">
+                            ${i}
+                        </button>
+                    `;
+                } else if (i === paginaAtual - 3 || i === paginaAtual + 3) {
+                    html += '<span>...</span>';
+                }
+            }
+
+            html += `
+                <button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''}>
+                    Próxima →
+                </button>
+            `;
+
+            paginacao.innerHTML = html;
+        }
+
+        function mudarPagina(pagina) {
+            const totalPaginas = Math.ceil(pedidosFiltrados.length / itensPorPagina);
+            if (pagina < 1 || pagina > totalPaginas) return;
+            
+            paginaAtual = pagina;
+            renderizarTabela();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function editarPedido(id) {
+            window.location.href = `pedidos.html?edit=${id}`;
+        }
+
+        function verDetalhes(id) {
+            const pedido = pedidos.find(p => p.id === id);
+            if (!pedido) return;
+
+            let detalhes = `
+═══════════════════════════════════════
+           DETALHES DO PEDIDO
+═══════════════════════════════════════
+
+PEDIDO Nº: ${pedido.pedidoNumero}
+DATA: ${formatarData(pedido.data)}
+${pedido.cpfCnpj ? `CPF/CNPJ: ${pedido.cpfCnpj}\n` : ''}
+
+CLIENTE: ${pedido.clienteNome}
+${pedido.clienteContato ? `CONTATO: ${pedido.clienteContato}\n` : ''}
+${pedido.clienteTelefone ? `TELEFONE: ${pedido.clienteTelefone}\n` : ''}
+${pedido.clienteEndereco ? `ENDEREÇO: ${pedido.clienteEndereco}\n` : ''}
+${pedido.clienteCidade ? `CIDADE: ${pedido.clienteCidade}${pedido.clienteUf ? '/' + pedido.clienteUf : ''}\n` : ''}
+
+${pedido.dataEntrega ? `DATA ENTREGA: ${formatarData(pedido.dataEntrega)}\n` : ''}
+VENCIMENTO: ${formatarData(pedido.prazoVencimento)}
+${pedido.vendedor ? `VENDEDOR: ${pedido.vendedor}\n` : ''}
+
+${pedido.transportadora ? `TRANSPORTADORA: ${pedido.transportadora}\n` : ''}
+${pedido.condicoes ? `CONDIÇÕES: ${pedido.condicoes}\n` : ''}
+
+─────────────────────────────────────
+ITENS DO PEDIDO:
+─────────────────────────────────────
+`;
+
+            if (pedido.itens && pedido.itens.length > 0) {
+                pedido.itens.forEach(item => {
+                    detalhes += `
+${item.item}. ${item.descricao || 'Item sem descrição'}
+   Código: ${item.codigo || '-'} | Largura: ${item.largura || '-'}
+   Preço: ${item.preco || '0,00'} | Total: ${item.total || '0,00'}
+`;
+                });
+            }
+
+            detalhes += `
+─────────────────────────────────────
+TOTAL DO PEDIDO: ${pedido.totalPedido}
+─────────────────────────────────────
+${pedido.observacoes ? `\nOBSERVAÇÕES: ${pedido.observacoes}` : ''}
+
+═══════════════════════════════════════
+            `;
+
+            alert(detalhes);
+        }
+
+        function excluirPedido(id) {
+            if (confirm('Tem certeza que deseja excluir este pedido?')) {
+                pedidos = pedidos.filter(p => p.id !== id);
+                salvarPedidos();
+                aplicarFiltros();
+                alert('Pedido excluído com sucesso!');
+            }
+        }
+
+        function excluirSelecionados() {
+            if (pedidos.length === 0) {
+                alert('Não há pedidos para excluir!');
+                return;
+            }
+
+            if (confirm(`Tem certeza que deseja excluir TODOS os ${pedidos.length} pedidos?\n\nEsta ação não pode ser desfeita!`)) {
+                if (confirm('CONFIRMAÇÃO FINAL: Realmente deseja excluir todos os pedidos?')) {
+                    pedidos = [];
+                    salvarPedidos();
+                    aplicarFiltros();
+                    alert('Todos os pedidos foram excluídos!');
+                }
+            }
+        }
+
+        function limparFiltros() {
+            document.getElementById('buscaGeral').value = '';
+            document.getElementById('dataInicial').value = '';
+            document.getElementById('dataFinal').value = '';
+            document.getElementById('ordenacao').value = 'data-desc';
+            aplicarFiltros();
+        }
+
+        function exportarExcel() {
+            if (pedidosFiltrados.length === 0) {
+                alert('Não há pedidos para exportar!');
+                return;
+            }
+
+            let csv = 'Pedido Nº;Data;Cliente;Cidade;UF;Vencimento;Valor Total;Itens;Telefone;Vendedor\n';
+            
+            pedidosFiltrados.forEach(pedido => {
+                const data = formatarData(pedido.data);
+                const vencimento = formatarData(pedido.prazoVencimento);
+                const itensQtd = pedido.itens ? pedido.itens.length : 0;
+                
+                csv += `${pedido.pedidoNumero};${data};${pedido.clienteNome};${pedido.clienteCidade || ''};${pedido.clienteUf || ''};${vencimento};${pedido.totalPedido};${itensQtd};${pedido.clienteTelefone || ''};${pedido.vendedor || ''}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `pedidos_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('Arquivo CSV exportado com sucesso!\n\nVocê pode abrir no Excel ou Google Sheets.');
+        }
+
+        function formatarData(dataString) {
+            if (!dataString) return '';
+            const data = new Date(dataString + 'T00:00:00');
+            return data.toLocaleDateString('pt-BR');
+        }
+    </script>
+</body>
+</html>

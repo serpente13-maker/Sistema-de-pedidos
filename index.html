@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pedidos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .menu-card .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .menu-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .menu-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .menu-card.pedidos {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .menu-card.pedidos h2,
+        .menu-card.pedidos p {
+            color: white;
+        }
+
+        .menu-card.vencimentos {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .menu-card.vencimentos h2,
+        .menu-card.vencimentos p {
+            color: white;
+        }
+
+        .menu-card.lista {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .menu-card.lista h2,
+        .menu-card.lista p {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Sistema de Pedidos</h1>
+            <p>Gerencie seus pedidos e vencimentos de forma simples e eficiente</p>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-card pedidos" onclick="window.location.href='pedidos.html'">
+                <div class="icon">📝</div>
+                <h2>Novo Pedido</h2>
+                <p>Cadastre, edite e exclua pedidos. Preencha todos os dados do formulário e gere PDFs para seus clientes.</p>
+            </div>
+
+            <div class="menu-card vencimentos" onclick="window.location.href='vencimentos.html'">
+                <div class="icon">📅</div>
+                <h2>Vencimentos</h2>
+                <p>Visualize todos os pedidos organizados por mês de vencimento. Acompanhe o que vence em cada período.</p>
+            </div>
+
+            <div class="menu-card lista" onclick="window.location.href='lista-pedidos.html'">
+                <div class="icon">📊</div>
+                <h2>Lista de Pedidos</h2>
+                <p>Veja todos os pedidos cadastrados, filtre, pesquise e gerencie seu banco de dados completo.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Pedidos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .btn-voltar {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-voltar:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-pedido {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .table-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .table-items th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .table-items td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .table-items input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .btn-add-item {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .btn-add-item:hover {
+            background: #218838;
+        }
+
+        .btn-remove-item {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-remove-item:hover {
+            background: #c82333;
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .lista-pedidos {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .lista-pedidos h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .pedido-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+
+        .pedido-item:hover {
+            background: #f0f0f0;
+        }
+
+        .pedido-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .pedido-info p {
+            color: #666;
+            font-size: 13px;
+            margin: 3px 0;
+        }
+
+        .pedido-acoes {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Cadastro de Pedidos</h1>
+            <button class="btn-voltar" onclick="window.location.href='index.html'">⬅ Voltar ao Menu</button>
+        </div>
+
+        <div class="alert alert-success" id="alertSuccess"></div>
+        <div class="alert alert-error" id="alertError"></div>
+
+        <div class="form-pedido">
+            <h2 id="formTitle">Novo Pedido</h2>
+            <input type="hidden" id="pedidoId">
+
+            <!-- Cabeçalho -->
+            <div class="form-section">
+                <h3>Informações do Pedido</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Pedido Nº *</label>
+                        <input type="text" id="pedidoNumero" placeholder="000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Data *</label>
+                        <input type="date" id="pedidoData" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF/CNPJ</label>
+                        <input type="text" id="pedidoCpfCnpj" placeholder="000.000.000-00">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cliente -->
+            <div class="form-section">
+                <h3>Dados do Cliente</h3>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Nome/Razão Social *</label>
+                        <input type="text" id="clienteNome" placeholder="NOME DO CLIENTE" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contato</label>
+                        <input type="text" id="clienteContato" placeholder="NOME DO CONTATO">
+                    </div>
+                    <div class="form-group">
+                        <label>Tel.</label>
+                        <input type="text" id="clienteTelefone" placeholder="(00) 0000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>CEP</label>
+                        <input type="text" id="clienteCep" placeholder="00000-000">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="form-section">
+                <h3>Endereço</h3>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Endereço</label>
+                        <input type="text" id="clienteEndereco" placeholder="RUA, NÚMERO">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cidade</label>
+                        <input type="text" id="clienteCidade" placeholder="CIDADE">
+                    </div>
+                    <div class="form-group">
+                        <label>UF</label>
+                        <input type="text" id="clienteUf" placeholder="SP" maxlength="2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entrega -->
+            <div class="form-section">
+                <h3>Informações de Entrega</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data de Entrega</label>
+                        <input type="date" id="dataEntrega">
+                    </div>
+                    <div class="form-group">
+                        <label>Prazo/Vencimento *</label>
+                        <input type="date" id="prazoVencimento" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Vendedor</label>
+                        <input type="text" id="vendedor" placeholder="NOME DO VENDEDOR">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transporte -->
+            <div class="form-section">
+                <h3>Transporte</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Transportadora</label>
+                        <input type="text" id="transportadora" placeholder="NOME DA TRANSPORTADORA">
+                    </div>
+                    <div class="form-group">
+                        <label>Condições</label>
+                        <input type="text" id="condicoes" placeholder="CONDIÇÕES DE PAGAMENTO">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Local de Entrega</label>
+                        <input type="text" id="localEntrega" placeholder="LOCAL">
+                    </div>
+                    <div class="form-group">
+                        <label>Redespacho</label>
+                        <input type="text" id="redespacho" placeholder="REDESPACHO">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Itens do Pedido -->
+            <div class="form-section">
+                <h3>Itens do Pedido</h3>
+                <table class="table-items">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Item</th>
+                            <th style="width: 80px;">Quantidade</th>
+                            <th>Descrição</th>
+                            <th style="width: 120px;">Valor Unitário</th>
+                            <th style="width: 120px;">Valor Total</th>
+                            <th style="width: 60px;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTableBody">
+                        <!-- Itens serão adicionados aqui -->
+                    </tbody>
+                </table>
+                <button class="btn-add-item" onclick="adicionarItem()">+ Adicionar Item</button>
+            </div>
+
+            <!-- Observações -->
+            <div class="form-section">
+                <h3>Observações/Total</h3>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Observações</label>
+                        <input type="text" id="observacoes" placeholder="OBSERVAÇÕES GERAIS">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total do Pedido</label>
+                        <input type="text" id="totalPedido" placeholder="R$ 0,00" readonly style="font-weight: bold; font-size: 16px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="form-actions">
+                <button class="btn btn-success" onclick="salvarPedido()">💾 Salvar Pedido</button>
+                <button class="btn btn-primary" onclick="gerarPDF()">📄 Gerar PDF</button>
+                <button class="btn btn-secondary" onclick="limparFormulario()">🔄 Novo Pedido</button>
+                <button class="btn btn-danger" id="btnExcluir" onclick="excluirPedido()" style="display: none;">🗑️ Excluir</button>
+            </div>
+        </div>
+
+        <!-- Lista de Pedidos -->
+        <div class="lista-pedidos">
+            <h2>📋 Pedidos Recentes</h2>
+            <div id="listaPedidos">
+                <!-- Pedidos serão listados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pedidos = [];
+        let pedidoEditando = null;
+
+        // Carregar pedidos ao iniciar
+        window.addEventListener('load', function() {
+            carregarPedidos();
+            aplicarMascaras();
+            adicionarItem(); // Adiciona primeira linha
+            atualizarLista();
+        });
+
+        function carregarPedidos() {
+            const dados = localStorage.getItem('pedidos_sistema');
+            if (dados) {
+                pedidos = JSON.parse(dados);
+            }
+        }
+
+        function salvarPedidosStorage() {
+            localStorage.setItem('pedidos_sistema', JSON.stringify(pedidos));
+        }
+
+        function aplicarMascaras() {
+            // Máscara para telefone
+            document.getElementById('clienteTelefone').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length <= 10) {
+                    value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+                } else {
+                    value = value.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+                }
+                e.target.value = value;
+            });
+
+            // Máscara para CEP
+            document.getElementById('clienteCep').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{5})(\d{0,3})/, '$1-$2');
+                e.target.value = value;
+            });
+
+            // Máscara para CPF/CNPJ
+            document.getElementById('pedidoCpfCnpj').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length <= 11) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+                } else {
+                    value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})/, '$1.$2.$3/$4-$5');
+                }
+                e.target.value = value;
+            });
+
+            // Data padrão
+            document.getElementById('pedidoData').valueAsDate = new Date();
+        }
+
+        function adicionarItem() {
+            const tbody = document.getElementById('itemsTableBody');
+            const itemNum = tbody.children.length + 1;
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align: center;">${itemNum}</td>
+                <td><input type="number" class="item-quantidade" placeholder="0" min="0" step="1" oninput="calcularTotalItem(this)"></td>
+                <td><input type="text" class="item-descricao" placeholder="DESCRIÇÃO DO ITEM"></td>
+                <td><input type="text" class="item-preco" placeholder="0,00" oninput="calcularTotalItem(this)"></td>
+                <td><input type="text" class="item-total" placeholder="0,00" readonly style="background: #f0f0f0;"></td>
+                <td><button class="btn-remove-item" onclick="removerItem(this)">🗑️</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function removerItem(btn) {
+            const tr = btn.closest('tr');
+            tr.remove();
+            reindexarItens();
+            calcularTotalGeral();
+        }
+
+        function reindexarItens() {
+            const rows = document.querySelectorAll('#itemsTableBody tr');
+            rows.forEach((row, index) => {
+                row.children[0].textContent = index + 1;
+            });
+        }
+
+        function calcularTotalItem(input) {
+            const row = input.closest('tr');
+            const quantidadeInput = row.querySelector('.item-quantidade');
+            const precoInput = row.querySelector('.item-preco');
+            const totalInput = row.querySelector('.item-total');
+            
+            const quantidade = parseFloat(quantidadeInput.value) || 0;
+            let preco = precoInput.value.replace(',', '.');
+            preco = parseFloat(preco) || 0;
+            
+            const total = quantidade * preco;
+            totalInput.value = total.toFixed(2).replace('.', ',');
+            
+            calcularTotalGeral();
+        }
+
+        function calcularTotalGeral() {
+            const rows = document.querySelectorAll('#itemsTableBody tr');
+            let total = 0;
+
+            rows.forEach(row => {
+                const totalInput = row.querySelector('.item-total');
+                if (totalInput && totalInput.value) {
+                    const valor = parseFloat(totalInput.value.replace(',', '.')) || 0;
+                    total += valor;
+                }
+            });
+
+            document.getElementById('totalPedido').value = 'R$ ' + total.toFixed(2).replace('.', ',');
+        }
+
+        function coletarItens() {
+            const rows = document.querySelectorAll('#itemsTableBody tr');
+            const itens = [];
+
+            rows.forEach((row, index) => {
+                const quantidade = row.querySelector('.item-quantidade').value;
+                const descricao = row.querySelector('.item-descricao').value;
+                const preco = row.querySelector('.item-preco').value;
+                const total = row.querySelector('.item-total').value;
+
+                if (descricao || quantidade || preco) {
+                    itens.push({
+                        item: index + 1,
+                        quantidade: quantidade,
+                        descricao: descricao,
+                        preco: preco,
+                        total: total
+                    });
+                }
+            });
+
+            return itens;
+        }
+
+        function salvarPedido() {
+            const pedidoNumero = document.getElementById('pedidoNumero').value;
+            const clienteNome = document.getElementById('clienteNome').value;
+            const prazoVencimento = document.getElementById('prazoVencimento').value;
+
+            if (!pedidoNumero || !clienteNome || !prazoVencimento) {
+                mostrarAlerta('Por favor, preencha os campos obrigatórios (Pedido Nº, Cliente e Prazo/Vencimento)!', 'error');
+                return;
+            }
+
+            const itens = coletarItens();
+            if (itens.length === 0) {
+                mostrarAlerta('Adicione pelo menos um item ao pedido!', 'error');
+                return;
+            }
+
+            const pedido = {
+                id: document.getElementById('pedidoId').value || gerarId(),
+                pedidoNumero: pedidoNumero,
+                data: document.getElementById('pedidoData').value,
+                cpfCnpj: document.getElementById('pedidoCpfCnpj').value,
+                clienteNome: clienteNome,
+                clienteContato: document.getElementById('clienteContato').value,
+                clienteTelefone: document.getElementById('clienteTelefone').value,
+                clienteCep: document.getElementById('clienteCep').value,
+                clienteEndereco: document.getElementById('clienteEndereco').value,
+                clienteCidade: document.getElementById('clienteCidade').value,
+                clienteUf: document.getElementById('clienteUf').value,
+                dataEntrega: document.getElementById('dataEntrega').value,
+                prazoVencimento: prazoVencimento,
+                vendedor: document.getElementById('vendedor').value,
+                transportadora: document.getElementById('transportadora').value,
+                condicoes: document.getElementById('condicoes').value,
+                localEntrega: document.getElementById('localEntrega').value,
+                redespacho: document.getElementById('redespacho').value,
+                observacoes: document.getElementById('observacoes').value,
+                totalPedido: document.getElementById('totalPedido').value,
+                itens: itens,
+                dataCriacao: pedidoEditando ? pedidoEditando.dataCriacao : new Date().toISOString()
+            };
+
+            if (pedidoEditando) {
+                const index = pedidos.findIndex(p => p.id === pedido.id);
+                pedidos[index] = pedido;
+                mostrarAlerta('Pedido atualizado com sucesso!', 'success');
+            } else {
+                pedidos.unshift(pedido);
+                mostrarAlerta('Pedido salvo com sucesso!', 'success');
+            }
+
+            salvarPedidosStorage();
+            atualizarLista();
+            limparFormulario();
+        }
+
+        function editarPedido(id) {
+            const pedido = pedidos.find(p => p.id === id);
+            if (!pedido) return;
+
+            pedidoEditando = pedido;
+
+            document.getElementById('formTitle').textContent = 'Editar Pedido';
+            document.getElementById('pedidoId').value = pedido.id;
+            document.getElementById('pedidoNumero').value = pedido.pedidoNumero;
+            document.getElementById('pedidoData').value = pedido.data;
+            document.getElementById('pedidoCpfCnpj').value = pedido.cpfCnpj;
+            document.getElementById('clienteNome').value = pedido.clienteNome;
+            document.getElementById('clienteContato').value = pedido.clienteContato || '';
+            document.getElementById('clienteTelefone').value = pedido.clienteTelefone;
+            document.getElementById('clienteCep').value = pedido.clienteCep;
+            document.getElementById('clienteEndereco').value = pedido.clienteEndereco;
+            document.getElementById('clienteCidade').value = pedido.clienteCidade;
+            document.getElementById('clienteUf').value = pedido.clienteUf;
+            document.getElementById('dataEntrega').value = pedido.dataEntrega;
+            document.getElementById('prazoVencimento').value = pedido.prazoVencimento;
+            document.getElementById('vendedor').value = pedido.vendedor;
+            document.getElementById('transportadora').value = pedido.transportadora;
+            document.getElementById('condicoes').value = pedido.condicoes;
+            document.getElementById('localEntrega').value = pedido.localEntrega;
+            document.getElementById('redespacho').value = pedido.redespacho;
+            document.getElementById('observacoes').value = pedido.observacoes;
+            document.getElementById('totalPedido').value = pedido.totalPedido;
+
+            // Carregar itens
+            const tbody = document.getElementById('itemsTableBody');
+            tbody.innerHTML = '';
+            pedido.itens.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align: center;">${item.item}</td>
+                    <td><input type="number" class="item-quantidade" placeholder="0" min="0" step="1" value="${item.quantidade}" oninput="calcularTotalItem(this)"></td>
+                    <td><input type="text" class="item-descricao" placeholder="DESCRIÇÃO" value="${item.descricao}"></td>
+                    <td><input type="text" class="item-preco" placeholder="0,00" value="${item.preco}" oninput="calcularTotalItem(this)"></td>
+                    <td><input type="text" class="item-total" placeholder="0,00" value="${item.total}" readonly style="background: #f0f0f0;"></td>
+                    <td><button class="btn-remove-item" onclick="removerItem(this)">🗑️</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('btnExcluir').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function excluirPedido() {
+            if (!pedidoEditando) return;
+
+            if (confirm('Tem certeza que deseja excluir este pedido?')) {
+                pedidos = pedidos.filter(p => p.id !== pedidoEditando.id);
+                salvarPedidosStorage();
+                atualizarLista();
+                limparFormulario();
+                mostrarAlerta('Pedido excluído com sucesso!', 'success');
+            }
+        }
+
+        function limparFormulario() {
+            pedidoEditando = null;
+            document.getElementById('formTitle').textContent = 'Novo Pedido';
+            document.getElementById('pedidoId').value = '';
+            document.getElementById('pedidoNumero').value = '';
+            document.getElementById('pedidoCpfCnpj').value = '';
+            document.getElementById('clienteNome').value = '';
+            document.getElementById('clienteContato').value = '';
+            document.getElementById('clienteTelefone').value = '';
+            document.getElementById('clienteCep').value = '';
+            document.getElementById('clienteEndereco').value = '';
+            document.getElementById('clienteCidade').value = '';
+            document.getElementById('clienteUf').value = '';
+            document.getElementById('dataEntrega').value = '';
+            document.getElementById('prazoVencimento').value = '';
+            document.getElementById('vendedor').value = '';
+            document.getElementById('transportadora').value = '';
+            document.getElementById('condicoes').value = '';
+            document.getElementById('localEntrega').value = '';
+            document.getElementById('redespacho').value = '';
+            document.getElementById('observacoes').value = '';
+            document.getElementById('totalPedido').value = '';
+            document.getElementById('pedidoData').valueAsDate = new Date();
+
+            document.getElementById('itemsTableBody').innerHTML = '';
+            adicionarItem();
+            document.getElementById('btnExcluir').style.display = 'none';
+        }
+
+        function atualizarLista() {
+            const lista = document.getElementById('listaPedidos');
+            
+            if (pedidos.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">Nenhum pedido cadastrado ainda.</p>';
+                return;
+            }
+
+            lista.innerHTML = pedidos.slice(0, 10).map(pedido => {
+                const data = new Date(pedido.data + 'T00:00:00');
+                const dataFormatada = data.toLocaleDateString('pt-BR');
+                const vencimento = new Date(pedido.prazoVencimento + 'T00:00:00');
+                const vencimentoFormatado = vencimento.toLocaleDateString('pt-BR');
+
+                return `
+                    <div class="pedido-item">
+                        <div class="pedido-info">
+                            <h4>Pedido ${pedido.pedidoNumero} - ${pedido.clienteNome}</h4>
+                            <p><strong>Data:</strong> ${dataFormatada} | <strong>Vencimento:</strong> ${vencimentoFormatado}</p>
+                            <p><strong>Total:</strong> ${pedido.totalPedido} | <strong>Itens:</strong> ${pedido.itens.length}</p>
+                        </div>
+                        <div class="pedido-acoes">
+                            <button class="btn btn-primary btn-sm" onclick="editarPedido('${pedido.id}')">✏️ Editar</button>
+                            <button class="btn btn-success btn-sm" onclick="gerarPDFPedido('${pedido.id}')">📄 PDF</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function gerarId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function mostrarAlerta(mensagem, tipo) {
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertError = document.getElementById('alertError');
+            
+            if (tipo === 'success') {
+                alertSuccess.textContent = mensagem;
+                alertSuccess.style.display = 'block';
+                setTimeout(() => alertSuccess.style.display = 'none', 3000);
+            } else {
+                alertError.textContent = mensagem;
+                alertError.style.display = 'block';
+                setTimeout(() => alertError.style.display = 'none', 3000);
+            }
+        }
+
+        function gerarPDF() {
+            const pedidoNumero = document.getElementById('pedidoNumero').value;
+            const clienteNome = document.getElementById('clienteNome').value;
+
+            if (!pedidoNumero || !clienteNome) {
+                mostrarAlerta('Preencha os dados básicos antes de gerar o PDF!', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Título
+            doc.setFontSize(24);
+            doc.setFont(undefined, 'bold');
+            doc.text('PEDIDO', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(16);
+            doc.text('ORDEM DE SERVIÇO', 105, 30, { align: 'center' });
+
+            // Linha
+            doc.setLineWidth(0.5);
+            doc.line(10, 35, 200, 35);
+
+            let y = 45;
+
+            // Informações do Pedido
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text(`PEDIDO N°: ${pedidoNumero}`, 15, y);
+            doc.text(`DATA: ${formatarData(document.getElementById('pedidoData').value)}`, 120, y);
+            
+            y += 7;
+            const cpfCnpj = document.getElementById('pedidoCpfCnpj').value;
+            if (cpfCnpj) {
+                doc.text(`CPF/CNPJ: ${cpfCnpj}`, 15, y);
+                y += 7;
+            }
+
+            // Cliente
+            y += 3;
+            doc.text('NOME/RAZÃO SOCIAL:', 15, y);
+            doc.setFont(undefined, 'normal');
+            doc.text(clienteNome, 65, y);
+            
+            y += 7;
+            const contato = document.getElementById('clienteContato').value;
+            if (contato) {
+                doc.setFont(undefined, 'bold');
+                doc.text('CONTATO:', 15, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(contato, 40, y);
+                y += 7;
+            }
+            
+            const tel = document.getElementById('clienteTelefone').value;
+            const cep = document.getElementById('clienteCep').value;
+            if (tel || cep) {
+                doc.setFont(undefined, 'bold');
+                if (tel) doc.text(`TEL: ${tel}`, 15, y);
+                if (cep) doc.text(`CEP: ${cep}`, 100, y);
+                y += 7;
+            }
+
+            // Endereço
+            const endereco = document.getElementById('clienteEndereco').value;
+            if (endereco) {
+                doc.setFont(undefined, 'bold');
+                doc.text('ENDEREÇO:', 15, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(endereco, 40, y);
+                y += 7;
+            }
+
+            const cidade = document.getElementById('clienteCidade').value;
+            const uf = document.getElementById('clienteUf').value;
+            if (cidade || uf) {
+                doc.setFont(undefined, 'bold');
+                doc.text(`CIDADE: `, 15, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(`${cidade}`, 35, y);
+                if (uf) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('UF:', 100, y);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(uf, 110, y);
+                }
+                y += 7;
+            }
+
+            // Entrega
+            y += 3;
+            const dataEntrega = document.getElementById('dataEntrega').value;
+            const vencimento = document.getElementById('prazoVencimento').value;
+            if (dataEntrega || vencimento) {
+                doc.setFont(undefined, 'bold');
+                if (dataEntrega) doc.text(`DATA ENTREGA: ${formatarData(dataEntrega)}`, 15, y);
+                if (vencimento) doc.text(`VENCIMENTO: ${formatarData(vencimento)}`, 100, y);
+                y += 7;
+            }
+
+            const vendedor = document.getElementById('vendedor').value;
+            if (vendedor) {
+                doc.setFont(undefined, 'bold');
+                doc.text('VENDEDOR:', 15, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(vendedor, 40, y);
+                y += 7;
+            }
+
+            // Transporte
+            y += 3;
+            const transportadora = document.getElementById('transportadora').value;
+            const condicoes = document.getElementById('condicoes').value;
+            if (transportadora || condicoes) {
+                doc.setFont(undefined, 'bold');
+                if (transportadora) doc.text('TRANSPORTADORA:', 15, y);
+                if (transportadora) {
+                    doc.setFont(undefined, 'normal');
+                    doc.text(transportadora, 55, y);
+                }
+                y += 7;
+                if (condicoes) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('CONDIÇÕES:', 15, y);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(condicoes, 45, y);
+                    y += 7;
+                }
+            }
+
+            // Tabela de Itens
+            y += 5;
+            doc.setLineWidth(0.3);
+            doc.rect(10, y, 190, 10);
+            
+            doc.setFont(undefined, 'bold');
+            doc.setFontSize(9);
+            doc.text('Item', 12, y + 7);
+            doc.text('Qtd', 25, y + 7);
+            doc.text('Descrição', 70, y + 7);
+            doc.text('Valor Unit.', 145, y + 7);
+            doc.text('Total', 180, y + 7);
+
+            y += 10;
+
+            const itens = coletarItens();
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(8);
+            
+            itens.forEach((item, index) => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.text(item.item.toString(), 14, y + 5);
+                doc.text(item.quantidade || '0', 25, y + 5);
+                doc.text(item.descricao || '', 40, y + 5, { maxWidth: 100 });
+                doc.text(item.preco || '0,00', 145, y + 5);
+                doc.text(item.total || '0,00', 180, y + 5);
+                
+                doc.rect(10, y, 190, 7);
+                y += 7;
+            });
+
+            // Total
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.setFontSize(12);
+            doc.text('TOTAL:', 150, y);
+            doc.text(document.getElementById('totalPedido').value, 175, y);
+
+            // Observações
+            const obs = document.getElementById('observacoes').value;
+            if (obs) {
+                y += 10;
+                doc.setFontSize(9);
+                doc.text('OBSERVAÇÕES:', 15, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(obs, 15, y + 5, { maxWidth: 180 });
+            }
+
+            // Salvar
+            doc.save(`Pedido_${pedidoNumero}_${clienteNome.replace(/\s/g, '_')}.pdf`);
+            mostrarAlerta('PDF gerado com sucesso!', 'success');
+        }
+
+        function gerarPDFPedido(id) {
+            const pedido = pedidos.find(p => p.id === id);
+            if (!pedido) return;
+
+            editarPedido(id);
+            setTimeout(() => gerarPDF(), 500);
+        }
+
+        function formatarData(dataString) {
+            if (!dataString) return '';
+            const data = new Date(dataString + 'T00:00:00');
+            return data.toLocaleDateString('pt-BR');
+        }
+    </script>
+</body>
+</html>
